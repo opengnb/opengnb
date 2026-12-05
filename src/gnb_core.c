@@ -656,13 +656,18 @@ void gnb_hot_restart_prepare(gnb_core_t *gnb_core_new,gnb_core_t *gnb_core) {
         memcpy(&new_core_node->udp_sockaddr4, &node->udp_sockaddr4, sizeof(struct sockaddr_in));
         new_core_node->socket6_idx = (node->socket6_idx < gnb_core_new->conf->udp6_socket_num) ? node->socket6_idx : 0;
         new_core_node->socket4_idx = (node->socket4_idx < gnb_core_new->conf->udp4_socket_num) ? node->socket4_idx : 0;
-        memcpy(&new_core_node->static_address_block, &node->static_address_block, sizeof(new_core_node->static_address_block));
+        //静态地址不需要用旧的数据覆盖
+        //memcpy(&new_core_node->static_address_block, &node->static_address_block, sizeof(new_core_node->static_address_block));
         memcpy(&new_core_node->dynamic_address_block, &node->dynamic_address_block, sizeof(new_core_node->dynamic_address_block));
         memcpy(&new_core_node->resolv_address_block, &node->resolv_address_block, sizeof(new_core_node->resolv_address_block));
         memcpy(&new_core_node->push_address_block, &node->push_address_block, sizeof(new_core_node->push_address_block));
         memcpy(&new_core_node->available_address6_list3_block, &node->available_address6_list3_block, sizeof(new_core_node->available_address6_list3_block));
         memcpy(&new_core_node->available_address4_list3_block, &node->available_address4_list3_block, sizeof(new_core_node->available_address4_list3_block));
-        new_core_node->udp_addr_status = node->udp_addr_status;
+        //如果新的配置了删除了 GNB_NODE_STATUS_IPV4_STATIC|GNB_NODE_STATUS_IPV6_STATIC 状态,旧的 GNB_NODE_STATUS_IPV4_STATIC|GNB_NODE_STATUS_IPV6_STATIC 就不要带过来
+        new_core_node->udp_addr_status =  ( new_core_node->udp_addr_status &
+                                            (GNB_NODE_STATUS_IPV4_STATIC|GNB_NODE_STATUS_IPV6_STATIC)) |
+                                            (node->udp_addr_status & ~(GNB_NODE_STATUS_IPV4_STATIC|GNB_NODE_STATUS_IPV6_STATIC)
+                                          );
     }
     GNB_LOG1(gnb_core->log, GNB_LOG_ID_CORE, "===-- GNB Hot Restart Data Restore finish --===\n");
 }

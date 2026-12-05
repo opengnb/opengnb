@@ -138,6 +138,7 @@ int gnb_mmap(gnb_mmap_block_t *mmap_block, const char *filename, size_t block_si
         block_size,
         mapping_name);
     if ( NULL == map_handle ) {
+        CloseHandle(file_descriptor);
         return -1;
     }
     block = MapViewOfFile(map_handle,prot,0,0,block_size);

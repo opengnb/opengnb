@@ -79,13 +79,13 @@ void gnb_lru32_fixed_store(gnb_lru32_t *lru, unsigned char *key, uint32_t key_le
 
 //这个函数不会把命中的节点移到链表首部，需要调用 gnb_lru32_movetohead 实现
 gnb_lru32_node_t* gnb_lru32_hash_get(gnb_lru32_t *lru, unsigned char *key, uint32_t key_len);
-#define GNB_LRU32_HASH_GET(lru,key,key_len)  gnb_lru32_hash_get(lru,key,(uint32_t)key_len);
+#define GNB_LRU32_HASH_GET(lru,key,key_len)  gnb_lru32_hash_get(lru,key,(uint32_t)key_len)
 
 //如果命中，会调用 gnb_lru32_movetohead 把命中的节点移动到链表首部
 gnb_lru32_node_t* gnb_lru32_get(gnb_lru32_t *lru, unsigned char *key, uint32_t key_len);
-#define GNB_LRU32_GET(lru,key,key_len)  gnb_lru32_get(lru,key,(uint32_t)key_len);
+#define GNB_LRU32_GET(lru,key,key_len)  gnb_lru32_get(lru,key,(uint32_t)key_len)
 
-#define GNB_LRU32_VALUE(b) b!=NULL?b->udata:NULL
+#define GNB_LRU32_VALUE(b) ((b) != NULL ? (b)->udata : NULL)
 #define GNB_LRU32_HASH_GET_VALUE(lru,key,key_len) GNB_LRU32_VALUE( gnb_lru32_hash_get(lru, (unsigned char *)key, (uint32_t)key_len) )
 #define GNB_LRU32_GET_VALUE(lru,key,key_len) GNB_LRU32_VALUE( gnb_lru32_get(lru, (unsigned char *)key, (uint32_t)key_len) )
 
@@ -105,7 +105,7 @@ void* gnb_lru32_get_tail(gnb_lru32_t *lru);
 #define GNB_LRU32_UINT32_STORE(lru,key,data,size)  gnb_lru32_store(lru, (unsigned char *)(&key), sizeof(uint32_t), data, (uint32_t)size)
 #define GNB_LRU32_UINT32_FIXED_STORE(lru,key,data) gnb_lru32_fixed_store(lru, (unsigned char *)(&key), sizeof(uint32_t), data)
 #define GNB_LRU32_UINT32_HASH_GET(lru,key)         gnb_lru32_hash_get(lru,(unsigned char *)(&key),sizeof(uint32_t))
-#define GNB_LRU32_UINT32_GET(lru,key)              gnb_lru32_get(lru,(unsigned char *)(&key),sizeof(uint32_t));
+#define GNB_LRU32_UINT32_GET(lru,key)              gnb_lru32_get(lru,(unsigned char *)(&key),sizeof(uint32_t))
 #define GNB_LRU32_UINT32_POP_BY_KEY(lru,key)       gnb_lru32_pop_by_key(lru, (unsigned char *)(&key), sizeof(uint32_t))
 #define GNB_LRU32_UINT32_MOVETOHEAD(lru,key)       gnb_lru32_movetohead(lru, (unsigned char *)(&key), sizeof(uint32_t))
 #define GNB_LRU32_UINT32_HASH_GET_VALUE(lru,key)   GNB_LRU32_VALUE( gnb_lru32_hash_get(lru, (unsigned char *)(&key), sizeof(uint32_t)) )
@@ -115,7 +115,7 @@ void* gnb_lru32_get_tail(gnb_lru32_t *lru);
 #define GNB_LRU32_UINT64_STORE(lru,key,data,size)  gnb_lru32_store(lru, (unsigned char *)(&key), sizeof(uint64_t), data, (uint32_t)size)
 #define GNB_LRU32_UINT64_FIXED_STORE(lru,key,data) gnb_lru32_fixed_store(lru, (unsigned char *)(&key), sizeof(uint64_t), data)
 #define GNB_LRU32_UINT64_HASH_GET(lru,key)         gnb_lru32_hash_get(lru,(unsigned char *)(&key),sizeof(uint64_t))
-#define GNB_LRU32_UINT64_GET(lru,key)              gnb_lru32_get(lru,(unsigned char *)(&key),sizeof(uint64_t));
+#define GNB_LRU32_UINT64_GET(lru,key)              gnb_lru32_get(lru,(unsigned char *)(&key),sizeof(uint64_t))
 #define GNB_LRU32_UINT64_POP_BY_KEY(lru,key)       gnb_lru32_pop_by_key(lru, (unsigned char *)(&key), sizeof(uint64_t))
 #define GNB_LRU32_UINT64_MOVETOHEAD(lru,key)       gnb_lru32_movetohead(lru, (unsigned char *)(&key), sizeof(uint64_t))
 #define GNB_LRU32_UINT64_HASH_GET_VALUE(lru,key)   GNB_LRU32_VALUE( gnb_lru32_hash_get(lru, (unsigned char *)(&key), sizeof(uint64_t)) )

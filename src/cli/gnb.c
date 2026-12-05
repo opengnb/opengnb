@@ -767,8 +767,8 @@ primary_process_loop:
 	free(conf);
 
     if ( NULL == gnb_core_new ) {
-        GNB_LOG1(gnb_core->log, GNB_LOG_ID_CORE, "hot restart​ gnb core create error!\n");
-        return 1;
+        GNB_LOG1(gnb_core->log, GNB_LOG_ID_CORE, "hot restart gnb core create error!\n");
+        exit(1);
     }
     GNB_LOG1(gnb_core->log, GNB_LOG_ID_CORE, "hot restart new gnb core created!\n");
     gnb_hot_restart_prepare(gnb_core_new,gnb_core);

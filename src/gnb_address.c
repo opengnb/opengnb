@@ -430,7 +430,7 @@ gnb_address_t gnb_get_address4_from_string(const char *sockaddress4_string) {
     gnb_address_t address;
     memset(&address,0,sizeof(gnb_address_t));
     unsigned long int ul;
-    char sockaddress4_string_copy[16];
+    char sockaddress4_string_copy[GNB_IP4_PORT_STRING_SIZE];
     int sockaddress4_string_len = strlen(sockaddress4_string);
     memcpy(sockaddress4_string_copy, sockaddress4_string, sockaddress4_string_len);
     int i;

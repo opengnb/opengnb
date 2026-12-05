@@ -168,8 +168,8 @@ void gnb_add_routenode_ring(gnb_core_t *gnb_core, gnb_hash32_map_t *node_ring_ma
 
 gnb_node_t* gnb_select_route4_node(gnb_core_t *gnb_core, uint32_t dst_ip_int) {
     int i;
-    char ip_string[INET_ADDRSTRLEN];
-    inet_ntop(AF_INET, &dst_ip_int, ip_string, INET_ADDRSTRLEN);
+    //char ip_string[INET_ADDRSTRLEN];
+    //inet_ntop(AF_INET, &dst_ip_int, ip_string, INET_ADDRSTRLEN);
     gnb_node_t *node=NULL;
     gnb_node_ring_t *node_ring;
     uint32_t dsp_ip_key = dst_ip_int;
@@ -209,6 +209,7 @@ got_node_ring:
     if ( GNB_MULTI_ADDRESS_TYPE_SIMPLE_LOAD_BALANCE == gnb_core->conf->multi_forward_type ) {
         goto SIMPLE_LOAD_BALANCE;
     }
+
 SIMPLE_FAULT_TOLERANT:
     for ( i=0; i<node_ring->num; i++ ) {
         if ( (GNB_NODE_STATUS_IPV6_PONG | GNB_NODE_STATUS_IPV4_PONG) &node_ring->nodes[i]->udp_addr_status ) {
@@ -216,6 +217,7 @@ SIMPLE_FAULT_TOLERANT:
         }
     }
     return node_ring->nodes[0];
+
 SIMPLE_LOAD_BALANCE:
     if ( gnb_core->conf->pf_worker_num > 0 ) {
         return node_ring->nodes[0];
@@ -561,6 +563,12 @@ finish:
 
 int gnb_p2p_forward_payload_to_node(gnb_core_t *gnb_core, gnb_node_t *node, gnb_payload16_t *payload){
     int ret;
+    gnb_address_list_t *static_address_list;
+    if ( node->type & GNB_NODE_TYPE_STATIC_FWD ) {
+        static_address_list  = (gnb_address_list_t *)&node->static_address_block;
+        gnb_send_to_address(gnb_core, &static_address_list->array[0], payload);
+        goto finish;
+    }
     // gnb_core->conf->udp_socket_type 默认是 GNB_ADDR_TYPE_IPV4 | GNB_ADDR_TYPE_IPV6;
     if ( GNB_ADDR_TYPE_IPV4 == gnb_core->conf->udp_socket_type ) {
         goto send_by_ipv4;
@@ -586,6 +594,7 @@ send_by_ipv6:
         sendto(gnb_core->udp_ipv6_sockets[node->socket6_idx],(void *)payload, GNB_PAYLOAD16_FRAME_SIZE(payload), 0, (struct sockaddr *)&node->udp_sockaddr6, sizeof(struct sockaddr_in6) );
         goto finish;
     }
+
 send_by_ipv4:
     ret = sendto(gnb_core->udp_ipv4_sockets[ node->socket4_idx ], (void *)payload, GNB_PAYLOAD16_FRAME_SIZE(payload), 0, (struct sockaddr *)&node->udp_sockaddr4, sizeof(struct sockaddr_in));
 finish:

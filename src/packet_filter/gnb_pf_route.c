@@ -299,12 +299,12 @@ static int pf_inet_frame_cb(gnb_core_t *gnb_core, gnb_pf_t *pf, gnb_pf_ctx_t *pf
         goto finish;
     }
     if ( (GNB_PAYLOAD_SUB_TYPE_IPFRAME_RELAY & pf_ctx->fwd_payload->sub_type) &&
-         ( 0 == route_frame_head->ttl || payload_data_size < (MIN_ROUTE_FRAME_SIZE+route_frame_head->ttl * sizeof(gnb_uuid_t)) ) ) {
+        ( 0 == route_frame_head->ttl || route_frame_head->ttl > GNB_MAX_NODE_RELAY || payload_data_size < (MIN_ROUTE_FRAME_SIZE+route_frame_head->ttl * sizeof(gnb_uuid_t)) ) ) {
         ret = GNB_PF_DROP;
         goto finish;
     }
     pf_ctx->in_ttl = route_frame_head->ttl;
-    if ( route_frame_head->ttl > 0) {
+    if ( route_frame_head->ttl > 0 ) {
         route_frame_head->ttl--;
     }
     if (gnb_core->local_node->uuid64 == pf_ctx->dst_uuid64) {

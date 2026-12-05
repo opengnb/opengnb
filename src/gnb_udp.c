@@ -20,7 +20,8 @@
 #include <fcntl.h>
 #include <errno.h>
 
-#if defined(__linux__) || defined(__FreeBSD__) || defined(__APPLE__) || defined(__OpenBSD__) || defined(__NetBSD__)
+#include "gnb_platform.h"
+#if __UNIX_LIKE_OS__
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <netinet/in.h>

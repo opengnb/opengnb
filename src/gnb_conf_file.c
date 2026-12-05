@@ -132,6 +132,11 @@ static void address_file_config(gnb_core_t *gnb_core)  {
             node->udp_sockaddr4.sin_port = address_st.port;
             memcpy(&node->udp_sockaddr4.sin_addr, address_st.m_address4, 4);
         }
+        if ( AF_INET6 == address_st.type || AF_INET == address_st.type ) {
+            if ( NULL != strchr(attrib_string, 'S') ) {
+                node->type |= GNB_NODE_TYPE_STATIC_FWD;
+            }
+        }
         if ( NULL != strchr(attrib_string, 'i') ) {
             node->type |= GNB_NODE_TYPE_IDX;
             if ( 0 != uuid64 && uuid64 != gnb_core->local_node->uuid64 ) {
@@ -148,6 +153,7 @@ static void address_file_config(gnb_core_t *gnb_core)  {
             node->type |= GNB_NODE_TYPE_FWD;
             gnb_add_forward_node_ring(gnb_core, uuid64);
         }
+        
     } while(1);
     fclose(file);
     return;
@@ -340,7 +346,7 @@ void local_node_file_config(gnb_conf_t *conf) {
             }
         }
         if ( !strncmp(line_buffer, "socket-if-name", sizeof("socket-if-name")-1) ) {
-            num = sscanf(line_buffer, "%32[^ ] %s", field, conf->socket_ifname);
+            num = sscanf(line_buffer, "%32[^ ] %15s", field, conf->socket_ifname);
             if ( 2 != num ) {
                 printf("config %s error in [%s]\n", "socket-if-name", node_conf_file);
                 exit(1);
@@ -585,7 +591,7 @@ void local_node_file_config(gnb_conf_t *conf) {
             }
         }
         if ( !strncmp(line_buffer, "log-udp4", sizeof("log-udp4")-1) ) {
-            num = sscanf(line_buffer, "%32[^ ] %s", field, conf->log_udp_sockaddress4_string);
+            num = sscanf(line_buffer, "%32[^ ] %23s", field, conf->log_udp_sockaddress4_string);
             if ( 1 == num ) {
                 snprintf(conf->log_udp_sockaddress4_string, 16 + 1 + sizeof("65535"), "%s", "127.0.0.1:9000");
             }

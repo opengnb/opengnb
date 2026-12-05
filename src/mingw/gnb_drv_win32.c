@@ -188,6 +188,9 @@ static ULONG get_if_id(gnb_core_t *gnb_core) {
     } while ((dwRetVal == ERROR_BUFFER_OVERFLOW) && (Iterations < MAX_TRIES));
 
     if (dwRetVal != NO_ERROR) {
+        if (pAddresses != NULL) {
+            FREE(pAddresses);
+        }
         return 0l;
     }
 
@@ -197,6 +200,7 @@ static ULONG get_if_id(gnb_core_t *gnb_core) {
     char ipv4_string[INET_ADDRSTRLEN];
     char ipv6_string[INET6_ADDRSTRLEN];
     tun_win_ctx->tun_if_id = -1;
+    ULONG target_if_index = 0l;
 
     while (pCurrAddresses) {
         if (IfOperStatusUp != pCurrAddresses->OperStatus) {
@@ -207,7 +211,8 @@ static ULONG get_if_id(gnb_core_t *gnb_core) {
         if ( 0==strncmp( description_string,"TAP-Windows Adapter V9", sizeof("TAP-Windows Adapter V9")-1 ) ) {
             //需要比较 pCurrAddresses->AdapterName 找出真正的 tun_if_id
             if ( !strncmp(pCurrAddresses->AdapterName, tun_win_ctx->deviceid, PATH_MAX) ) {
-                return pCurrAddresses->IfIndex;
+                target_if_index = pCurrAddresses->IfIndex;
+                break;
             }
             goto next;
         }
@@ -216,7 +221,7 @@ next:
     }
 
     FREE(pAddresses);
-    return 0l;
+    return target_if_index;
 }
 
 static void if_up(gnb_core_t *gnb_core) {

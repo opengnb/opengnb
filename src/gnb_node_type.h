@@ -36,11 +36,13 @@ typedef struct _gnb_node_t {
     #define GNB_NODE_TYPE_STD               (0x0)
     #define GNB_NODE_TYPE_IDX               (0x1)
     #define GNB_NODE_TYPE_FWD               (0x1 << 1)
-    #define GNB_NODE_TYPE_RELAY             (0x1 << 2)
-    #define GNB_NODE_TYPE_SLIENCE           (0x1 << 3)
-    #define GNB_NODE_TYPE_STATIC_ADDR       (0x1 << 4)
+    #define GNB_NODE_TYPE_STATIC_FWD        (0x1 << 2)
+    #define GNB_NODE_TYPE_RELAY             (0x1 << 3)
+    #define GNB_NODE_TYPE_SLIENCE           (0x1 << 4)
+    #define GNB_NODE_TYPE_STATIC_ADDR       (0x1 << 5)
     //未使用
-    #define GNB_NODE_TYPE_DYNAMIC_ADDR      (0x1 << 5)
+    #define GNB_NODE_TYPE_DYNAMIC_ADDR      (0x1 << 6)
+
     unsigned char type;
 
     struct in_addr  tun_addr4;
